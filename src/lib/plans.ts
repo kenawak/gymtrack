@@ -1,4 +1,8 @@
 import { exercises, modeOf, type Exercise, type MuscleId } from './catalog'
+import { fits, type Kit } from './fit'
+import type { Intake } from './coach-schema'
+
+export type { Kit }
 import { db, getKv, setKv, uid, ROUTINE_COLORS, type Routine, type RoutineItem, type Session } from './db'
 import { startOfDay } from './format'
 
@@ -7,8 +11,6 @@ import { startOfDay } from './format'
 export type Goal = 'muscle' | 'strength' | 'fit'
 export type Level = 'beginner' | 'intermediate' | 'advanced'
 export type Where = 'gym' | 'home'
-/** Home kit. Bodyweight is always available. */
-export type Kit = 'Dumbbell' | 'Band' | 'Kettlebell' | 'bar' | 'bench'
 export type Focus = 'chest' | 'back' | 'shoulders' | 'arms' | 'abs' | 'glutes' | 'legs'
 
 export interface PlanInput {
@@ -30,6 +32,10 @@ export interface Plan {
   weekdays: number[]
   dayIds: string[]
   startedAt: number
+  /** Set when the AI coach wrote the plan. */
+  coach?: { summary: string; progression: string; ai: boolean }
+  /** The answers the plan was built from, kept so the coach can revise it later. */
+  intake?: Intake
 }
 
 export const GOALS: { id: Goal; label: string; text: string }[] = [
@@ -180,22 +186,6 @@ const PATTERNS: Record<Pattern, PatternSpec> = {
     include: /burpee|mountain climber|jumping jack|high knees|jump rope|skater hop|squat thrust|fast feet/i,
     prefer: [/burpee|mountain climber|jumping jack|high knees/i],
   },
-}
-
-// Things an exercise quietly assumes you have at home. A chair covers bench dips and incline push-ups.
-const NEEDS_BAR = /pull-?up|chin-?up|hang|lever|muscle-up|toes to bar|skin the cat|human flag|inverted row|knee raise|leg raise.*hanging|triceps dip|chest dip|parallel bar/i
-const needsBench = (e: Exercise) =>
-  e.equipment === 'Bodyweight' ? /bench(?! dip)/i.test(e.name) : /bench|incline|decline|preacher|hip thrust/i.test(e.name)
-
-export function fits(e: Exercise, input: Pick<PlanInput, 'where' | 'kit' | 'level'>) {
-  if (e.kind === 'sport') return false
-  if (input.level === 'beginner' && e.level === 'Advanced') return false
-  if (input.where === 'gym') return e.equipment !== 'Other' && e.equipment !== 'Rings'
-  const kit = new Set<string>(input.kit)
-  if (!['Bodyweight', ...input.kit].includes(e.equipment)) return false
-  if (NEEDS_BAR.test(e.name) && !kit.has('bar')) return false
-  if (needsBench(e) && !kit.has('bench')) return false
-  return true
 }
 
 const rank = new Map(exercises.map((e, i) => [e.id, i]))
@@ -444,7 +434,13 @@ export const describe = (i: PlanInput) =>
 
 export const getPlan = () => getKv<Plan | null>('plan', null)
 
-export async function startPlan(input: PlanInput, draft: { name: string; days: DraftDay[] }, weekdays: number[], templateId?: string) {
+export async function startPlan(
+  input: PlanInput,
+  draft: { name: string; days: DraftDay[] },
+  weekdays: number[],
+  templateId?: string,
+  extra?: Pick<Plan, 'coach' | 'intake'>,
+) {
   const old = await getPlan()
   const planId = uid()
   const routines: Routine[] = draft.days.map((d, i) => ({
@@ -455,7 +451,7 @@ export async function startPlan(input: PlanInput, draft: { name: string; days: D
     createdAt: Date.now() + i,
     planId,
   }))
-  const plan: Plan = { id: planId, name: draft.name, templateId, input, weekdays, dayIds: routines.map((r) => r.id), startedAt: Date.now() }
+  const plan: Plan = { id: planId, name: draft.name, templateId, input, weekdays, dayIds: routines.map((r) => r.id), startedAt: Date.now(), ...extra }
   await db.transaction('rw', db.routines, db.kv, async () => {
     if (old) await db.routines.where('id').anyOf(old.dayIds).delete()
     await db.routines.bulkPut(routines)
@@ -464,6 +460,25 @@ export async function startPlan(input: PlanInput, draft: { name: string; days: D
     if (profile) await setKv('profile', { ...profile, weeklyGoal: weekdays.length })
   })
   return plan
+}
+
+/** Swap in new days (after the coach revised the plan), keeping the schedule and start date. */
+export async function replacePlanDays(draft: { name: string; days: DraftDay[] }, coach?: Plan['coach']) {
+  const plan = await getPlan()
+  if (!plan) return
+  const routines: Routine[] = draft.days.map((d, i) => ({
+    id: uid() + i,
+    name: d.name,
+    color: ROUTINE_COLORS[i % ROUTINE_COLORS.length],
+    items: d.items,
+    createdAt: Date.now() + i,
+    planId: plan.id,
+  }))
+  await db.transaction('rw', db.routines, db.kv, async () => {
+    await db.routines.where('id').anyOf(plan.dayIds).delete()
+    await db.routines.bulkPut(routines)
+    await setKv('plan', { ...plan, name: draft.name, dayIds: routines.map((r) => r.id), coach: coach ?? plan.coach })
+  })
 }
 
 export async function endPlan() {

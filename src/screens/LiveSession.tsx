@@ -99,7 +99,8 @@ export function LiveSession() {
             {s.name} · {doneEx} of {s.exercises.length} done
           </Label>
           <Label>
-            {t.sets} sets{t.volume ? ` · ${vol.value} ${vol.unit}` : ''}
+            {plural(t.sets, 'set')}
+            {t.volume ? ` · ${vol.value} ${vol.unit}` : ''}
           </Label>
         </div>
       </header>

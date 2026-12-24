@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo } from 'react'
-import { db, defaultProfile, getKv, setKv, ROUTINE_COLORS, type Profile, type Routine, type Session, type WorkSet } from './db'
+import { db, defaultProfile, getKv, setKv, uid, ROUTINE_COLORS, type Profile, type Routine, type Session, type Weight, type WorkSet } from './db'
 import { getExercise, modeOf } from './catalog'
 import { checkMedals } from './medals'
 import { computeStats } from './stats'
@@ -27,6 +27,17 @@ export function useStats() {
 
 export function useRoutines() {
   return useLiveQuery(() => db.routines.orderBy('createdAt').toArray())
+}
+
+export function useWeights() {
+  return useLiveQuery(() => db.weights.orderBy('at').toArray())
+}
+
+/** One weigh-in per day: logging again the same day replaces it. */
+export async function logWeight(kg: number, at = Date.now()) {
+  const day = new Date(at).toDateString()
+  const same = (await db.weights.toArray()).find((w) => new Date(w.at).toDateString() === day)
+  await db.weights.put({ id: same?.id ?? uid(), at, kg: Math.round(kg * 10) / 10 })
 }
 
 export function useEarned() {
@@ -102,11 +113,21 @@ export async function loadSample() {
     sessions.push({ id: `${SAMPLE}${k}`, name: r.name, routineId: `${SAMPLE}r${k % 3}`, startedAt: start, endedAt: start + (52 + (d % 5) * 4) * 60000, exercises })
     k++
   }
-  await db.transaction('rw', db.sessions, db.routines, db.kv, async () => {
+  // A slow, slightly noisy gain from 78 kg, like real scale readings.
+  const weights: Weight[] = Array.from({ length: 30 }, (_, i) => {
+    const d = 70 - i * 2.4
+    const morning = new Date(now - Math.max(1, Math.round(d)) * day)
+    morning.setHours(7, 0, 0, 0)
+    return { id: `${SAMPLE}w${i}`, at: morning.getTime(), kg: Math.round((78 + (70 - d) * 0.025 + Math.sin(i * 1.7) * 0.4) * 10) / 10 }
+  })
+  await db.transaction('rw', db.sessions, db.routines, db.kv, db.weights, async () => {
     await db.routines.bulkPut(routines)
     await db.sessions.bulkPut(sessions)
+    await db.weights.bulkPut(weights)
     const p = await getKv<Profile | null>('profile', null)
-    if (!p) await setKv('profile', { ...defaultProfile(), name: tgFirstName() })
+    const body = { goal: 'muscle' as const, heightCm: 178, birthYear: new Date().getFullYear() - 27, activity: 'medium' as const }
+    if (!p) await setKv('profile', { ...defaultProfile(), name: tgFirstName(), ...body })
+    else if (!p.heightCm) await setKv('profile', { ...p, ...body })
     if (!(await getKv('plan', null))) await setKv('plan', plan)
     await setKv('sample', true)
   })
@@ -114,7 +135,8 @@ export async function loadSample() {
 }
 
 export async function clearSample() {
-  await db.transaction('rw', db.sessions, db.routines, db.kv, async () => {
+  await db.transaction('rw', db.sessions, db.routines, db.kv, db.weights, async () => {
+    await db.weights.where('id').startsWith(SAMPLE).delete()
     await db.sessions.where('id').startsWith(SAMPLE).delete()
     await db.routines.where('id').startsWith(SAMPLE).delete()
     if ((await getKv<Plan | null>('plan', null))?.id === `${SAMPLE}plan`) await setKv('plan', null)
@@ -137,25 +159,34 @@ export interface Backup {
   routines: Routine[]
   medals: Record<string, number>
   plan?: Plan | null
+  weights?: Weight[]
+  meals?: unknown
+  foodPrefs?: unknown
 }
 
 export async function makeBackup(): Promise<Backup> {
-  const [profile, sessions, routines, medals, plan] = await Promise.all([
+  const [profile, sessions, routines, medals, plan, weights, meals, foodPrefs] = await Promise.all([
     getKv<Profile | null>('profile', null),
     db.sessions.toArray(),
     db.routines.toArray(),
     getKv<Record<string, number>>('medals', {}),
     getKv<Plan | null>('plan', null),
+    db.weights.toArray(),
+    getKv('meals', null),
+    getKv('foodPrefs', null),
   ])
-  return { app: 'gymtrack', version: 1, exportedAt: Date.now(), profile, sessions: sessions.filter((s) => s.endedAt), routines, medals, plan }
+  return { app: 'gymtrack', version: 1, exportedAt: Date.now(), profile, sessions: sessions.filter((s) => s.endedAt), routines, medals, plan, weights, meals, foodPrefs }
 }
 
 /** Merge a backup in: same ids are overwritten, nothing else is removed. */
 export async function restoreBackup(raw: string) {
   const b = JSON.parse(raw) as Backup
   if (b.app !== 'gymtrack' || !Array.isArray(b.sessions)) throw new Error('This file is not a GymTrack backup')
-  await db.transaction('rw', db.sessions, db.routines, db.kv, async () => {
+  await db.transaction('rw', db.sessions, db.routines, db.kv, db.weights, async () => {
     await db.sessions.bulkPut(b.sessions)
+    if (b.weights) await db.weights.bulkPut(b.weights)
+    if (b.meals) await setKv('meals', b.meals)
+    if (b.foodPrefs) await setKv('foodPrefs', b.foodPrefs)
     await db.routines.bulkPut(b.routines ?? [])
     if (b.profile) await setKv('profile', b.profile)
     if (b.plan) await setKv('plan', b.plan)
@@ -167,7 +198,8 @@ export async function restoreBackup(raw: string) {
 }
 
 export async function eraseAll() {
-  await db.transaction('rw', db.sessions, db.routines, db.kv, async () => {
+  await db.transaction('rw', db.sessions, db.routines, db.kv, db.weights, async () => {
+    await db.weights.clear()
     await db.sessions.clear()
     await db.routines.clear()
     await db.kv.clear()

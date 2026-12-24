@@ -1,4 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie'
+import type { Activity, CoachGoal } from './coach-schema'
 
 export type SetType = 'normal' | 'warmup' | 'drop' | 'failure'
 
@@ -61,6 +62,18 @@ export interface Profile {
   bodyweight?: number
   equipment: string[]
   createdAt: number
+  // Filled in by the coach intake; used for meal targets and plan changes.
+  goal?: CoachGoal
+  heightCm?: number
+  birthYear?: number
+  activity?: Activity
+  targetKg?: number
+}
+
+export interface Weight {
+  id: string
+  at: number
+  kg: number
 }
 
 interface Kv {
@@ -72,6 +85,7 @@ export const db = new Dexie('gymtrack') as Dexie & {
   sessions: EntityTable<Session, 'id'>
   routines: EntityTable<Routine, 'id'>
   kv: EntityTable<Kv, 'key'>
+  weights: EntityTable<Weight, 'id'>
 }
 
 db.version(1).stores({
@@ -79,6 +93,7 @@ db.version(1).stores({
   routines: 'id, createdAt',
   kv: 'key',
 })
+db.version(2).stores({ weights: 'id, at' })
 
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8)
 

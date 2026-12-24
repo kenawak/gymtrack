@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 
-export type Tab = 'today' | 'progress' | 'library' | 'profile'
+export type Tab = 'today' | 'plan' | 'progress' | 'profile'
 
 export type Screen =
   | { name: 'exercise'; id: string }
@@ -16,6 +16,8 @@ export type Screen =
   | { name: 'planner'; template?: string }
   | { name: 'plans' }
   | { name: 'plan' }
+  | { name: 'coach' }
+  | { name: 'library' }
 
 interface Nav {
   tab: Tab
@@ -32,9 +34,11 @@ interface Nav {
 export const useNav = create<Nav>((set, get) => ({
   tab: 'today',
   stack: [],
+  // Clearing the stack updates state right away, so a second call before the popstate
+  // arrives can't step back past the app's first history entry.
   setTab: (tab) => {
     const n = get().stack.length
-    set({ tab })
+    set({ tab, stack: [] })
     if (n) history.go(-n)
   },
   push: (s) => {
@@ -45,6 +49,7 @@ export const useNav = create<Nav>((set, get) => ({
   replace: (s) => set((n) => ({ stack: [...n.stack.slice(0, -1), s] })),
   reset: () => {
     const n = get().stack.length
+    set({ stack: [] })
     if (n) history.go(-n)
   },
 }))

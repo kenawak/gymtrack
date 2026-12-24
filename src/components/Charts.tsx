@@ -121,7 +121,7 @@ export function Bars({ data, format, height = 120 }: { data: { label: string; va
 }
 
 /** Single-series line with a crosshair that follows the finger. */
-export function Line({ points, format, height = 110 }: { points: { t: number; v: number }[]; format: (v: number) => string; height?: number }) {
+export function Line({ points, format, height = 110, compact }: { points: { t: number; v: number }[]; format: (v: number) => string; height?: number; compact?: boolean }) {
   const [hover, setHover] = useState<number | null>(null)
   if (points.length < 2) return null
   const W = 320
@@ -141,10 +141,16 @@ export function Line({ points, format, height = 110 }: { points: { t: number; v:
   }
   return (
     <div>
-      <div className="mb-2 flex items-baseline justify-between">
-        <span className="num text-[22px] font-bold">{format(points[h].v)}</span>
-        <span className="label">{fmtDate(points[h].t)}</span>
-      </div>
+      {compact ? (
+        <div className="mb-1 text-right text-[11.5px] font-bold text-ink-3">
+          {fmtDate(points[h].t)} · {format(points[h].v)}
+        </div>
+      ) : (
+        <div className="mb-2 flex items-baseline justify-between">
+          <span className="num text-[22px] font-bold">{format(points[h].v)}</span>
+          <span className="label">{fmtDate(points[h].t)}</span>
+        </div>
+      )}
       <svg viewBox={`0 0 ${W} ${height}`} className="w-full touch-none overflow-visible" onPointerMove={move} onPointerDown={move} onPointerLeave={() => setHover(null)}>
         <defs>
           <linearGradient id="line-fill" x1="0" x2="0" y1="0" y2="1">

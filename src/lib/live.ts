@@ -68,7 +68,7 @@ async function seed(exId: string, item?: Item): Promise<SessionExercise> {
   const sets: WorkSet[] = Array.from({ length: count }, (_, i) => {
     const prev = last?.[Math.min(i, (last?.length ?? 1) - 1)]
     if (mode === 'time') return { sec: prev?.sec ?? item?.sec ?? 30, done: false }
-    if (mode === 'cardio') return { sec: prev?.sec ?? 1200, km: prev?.km, done: false }
+    if (mode === 'cardio') return { sec: prev?.sec ?? item?.sec ?? 1200, km: prev?.km, done: false }
     if (bump) return { reps: item?.reps ?? prev?.reps ?? 10, kg: topKg + bump, done: false }
     return { reps: prev?.reps ?? item?.reps ?? 10, kg: prev?.kg, done: false }
   })

@@ -21,7 +21,7 @@ export function Welcome() {
     await saveProfile({ name: name.trim(), unit, sex, createdAt: Date.now() })
     await checkMedals()
     // Straight into picking a plan, so the first screen after this already has a workout on it.
-    if (plan) useNav.getState().push({ name: 'planner' })
+    if (plan) useNav.getState().push({ name: 'coach' })
   }
 
   return (

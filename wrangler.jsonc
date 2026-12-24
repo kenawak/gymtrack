@@ -1,6 +1,9 @@
-// Static site on Cloudflare Pages. Deploy: pnpm run deploy  →  https://gymtrack-eq7.pages.dev
+// Static site + /api/coach function on Cloudflare Pages. Deploy: pnpm run deploy  →  https://gymtrack-eq7.pages.dev
+// Secrets are set in the Cloudflare dashboard, never in this file: ANTHROPIC_API_KEY, TELEGRAM_BOT_TOKEN.
 {
   "name": "gymtrack",
   "pages_build_output_dir": "dist",
-  "compatibility_date": "2026-12-01"
+  "compatibility_date": "2026-12-01",
+  // Per-user daily limits for the AI coach.
+  "kv_namespaces": [{ "binding": "AI_LIMITS", "id": "c1a40cdc2d9a492fbfec7c817f195961" }]
 }

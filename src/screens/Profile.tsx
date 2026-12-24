@@ -1,5 +1,7 @@
 import {
   ArrowSquareOutIcon,
+  BarbellIcon,
+  CheckIcon,
   CalendarCheckIcon,
   CaretRightIcon,
   CloudArrowDownIcon,
@@ -13,11 +15,13 @@ import {
 } from '@phosphor-icons/react'
 import { useRef, useState, type ReactNode } from 'react'
 import { Button, Card, Label, Page, Sheet } from '../components/ui'
-import { EQUIPMENT } from '../lib/catalog'
 import artIndex from '../data/art-index.json'
 import { clearSample, eraseAll, loadSample, makeBackup, restoreBackup, saveProfile, useHasSample, useProfile, useStats } from '../lib/data'
 import type { Profile as P } from '../lib/db'
-import { clock, compact, dayKey, plural, tonnage } from '../lib/format'
+import { clock, compact, dayKey, plural, tonnage, weight } from '../lib/format'
+import type { CoachGoal } from '../lib/coach-schema'
+
+const GOAL_LABEL: Record<CoachGoal, string> = { lose: 'Lose weight', gain: 'Gain weight', muscle: 'Build muscle', strength: 'Get stronger', fit: 'Stay fit' }
 import { toast, useNav } from '../lib/nav'
 import { levelOf } from '../lib/stats'
 import { haptic, tg } from '../lib/tg'
@@ -32,6 +36,7 @@ export function Profile() {
   const push = useNav((n) => n.push)
   const plan = usePlan()
   const [erase, setErase] = useState(false)
+  const [goalOpen, setGoalOpen] = useState(false)
   const [paste, setPaste] = useState(false)
   const [pasted, setPasted] = useState('')
   const [offline, setOffline] = useState<number | null>(null)
@@ -139,6 +144,37 @@ export function Profile() {
         <CaretRightIcon size={15} className="text-ink-3" />
       </Card>
 
+      <Label className="mt-7 mb-2">Body & goal</Label>
+      <Card className="divide-y divide-line">
+        <Row label="Goal">
+          <button onClick={() => setGoalOpen(true)} className="flex items-center gap-1 text-[15px] font-bold text-ink-2">
+            {GOAL_LABEL[profile.goal ?? 'muscle']} <CaretRightIcon size={13} />
+          </button>
+        </Row>
+        <Row label="Height">
+          <Nudge value={profile.heightCm ? `${profile.heightCm} cm` : '–'} onLess={() => set({ heightCm: (profile.heightCm ?? 172) - 1 })} onMore={() => set({ heightCm: (profile.heightCm ?? 172) + 1 })} />
+        </Row>
+        <Row label="Age">
+          <Nudge
+            value={profile.birthYear ? String(new Date().getFullYear() - profile.birthYear) : '–'}
+            onLess={() => set({ birthYear: (profile.birthYear ?? new Date().getFullYear() - 25) + 1 })}
+            onMore={() => set({ birthYear: (profile.birthYear ?? new Date().getFullYear() - 25) - 1 })}
+          />
+        </Row>
+        {(profile.goal === 'lose' || profile.goal === 'gain') && (
+          <Row label="Goal weight">
+            <Nudge
+              value={profile.targetKg ? `${weight(profile.targetKg, profile.unit)} ${profile.unit}` : '–'}
+              onLess={() => set({ targetKg: (profile.targetKg ?? 70) - (profile.unit === 'kg' ? 0.5 : 0.4536) })}
+              onMore={() => set({ targetKg: (profile.targetKg ?? 70) + (profile.unit === 'kg' ? 0.5 : 0.4536) })}
+            />
+          </Row>
+        )}
+        <Row label="Day to day">
+          <Segment value={profile.activity ?? 'medium'} options={['low', 'medium', 'high']} labels={['Low', 'Mid', 'High']} onChange={(activity) => set({ activity })} />
+        </Row>
+      </Card>
+
       <Label className="mt-7 mb-2">Settings</Label>
       <Card className="divide-y divide-line">
         <Row label="Name">
@@ -163,27 +199,10 @@ export function Profile() {
             <Nudge value={plural(profile.weeklyGoal, 'day')} onLess={() => set({ weeklyGoal: Math.max(1, profile.weeklyGoal - 1) })} onMore={() => set({ weeklyGoal: Math.min(7, profile.weeklyGoal + 1) })} />
           </Row>
         )}
-        <div className="px-4 py-3.5">
-          <div className="text-[15px] font-bold">Equipment you have</div>
-          <div className="mt-0.5 text-[12.5px] font-semibold text-ink-3">Suggestions only use what's picked. None picked means everything.</div>
-          <div className="mt-2.5 flex flex-wrap gap-1.5">
-            {EQUIPMENT.map((e) => {
-              const on = profile.equipment.includes(e)
-              return (
-                <button
-                  key={e}
-                  onClick={() => {
-                    haptic.select()
-                    set({ equipment: on ? profile.equipment.filter((x) => x !== e) : [...profile.equipment, e] })
-                  }}
-                  className={`press h-8 rounded-full px-3 text-[12.5px] font-bold ${on ? 'bg-accent-soft text-accent' : 'bg-raised-2 text-ink-3'}`}
-                >
-                  {e}
-                </button>
-              )
-            })}
-          </div>
-        </div>
+</Card>
+
+      <Card className="mt-3">
+        <Action icon={BarbellIcon} label="Exercise library" onClick={() => push({ name: 'library' })} />
       </Card>
 
       <Label className="mt-7 mb-2">Your data</Label>
@@ -229,6 +248,25 @@ export function Profile() {
         </a>
       </Card>
       <p className="mt-4 text-center text-[12px] font-semibold text-ink-3">GymTrack {__APP_VERSION__}</p>
+
+      <Sheet open={goalOpen} onClose={() => setGoalOpen(false)} title="Your goal">
+        <div className="flex flex-col gap-1.5">
+          {(Object.keys(GOAL_LABEL) as CoachGoal[]).map((g) => (
+            <button
+              key={g}
+              onClick={() => {
+                set({ goal: g })
+                setGoalOpen(false)
+              }}
+              className={`press flex h-13 items-center justify-between rounded-[16px] px-4 text-[15px] font-bold ${profile.goal === g ? 'bg-accent-soft text-accent' : 'bg-raised-2'}`}
+            >
+              {GOAL_LABEL[g]}
+              {profile.goal === g && <CheckIcon size={16} weight="bold" />}
+            </button>
+          ))}
+        </div>
+        <p className="mt-3 text-[12.5px] font-semibold text-ink-3">Changes your calorie target. To rebuild your training around it, ask the coach on the Plan tab.</p>
+      </Sheet>
 
       <Sheet open={erase} onClose={() => setErase(false)} title="Erase everything?">
         <p className="text-[15px] font-semibold text-ink-2">

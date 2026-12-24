@@ -79,7 +79,7 @@ export function ExerciseRow({ e, right, onClick, meta }: { e: Exercise; right?: 
   )
 }
 
-export function Library() {
+export function Library({ back }: { back?: boolean }) {
   const push = useNav((n) => n.push)
   const stats = useStats()
   const s = useExerciseSearch()
@@ -88,6 +88,7 @@ export function Library() {
   const list = more ? s.results : shown
   return (
     <Page
+      back={back}
       kicker={`${exercises.length} exercises, animated`}
       title="Exercises"
       below={

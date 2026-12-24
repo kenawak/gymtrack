@@ -1,4 +1,4 @@
-import { BarbellIcon, ChartLineUpIcon, HouseIcon, PlayIcon, UserIcon, type Icon } from '@phosphor-icons/react'
+import { CalendarCheckIcon, ChartLineUpIcon, HouseIcon, PlayIcon, UserIcon, type Icon } from '@phosphor-icons/react'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Toasts, useTick } from './components/ui'
 import { useProfile } from './lib/data'
@@ -21,7 +21,11 @@ import { Medals } from './screens/Medals'
 import { Picker } from './screens/Picker'
 import { Welcome } from './screens/Welcome'
 import { SummarySheet } from './screens/Summary'
-import { PlanLibrary, PlanOverview, Planner } from './screens/Plans'
+import { PlanLibrary, Planner, usePlan } from './screens/Plans'
+import { PlanHub } from './screens/PlanHub'
+import { CoachIntake } from './screens/Coach'
+import { planStatus } from './lib/plans'
+import { useRoutines, useSessions } from './lib/data'
 
 function renderScreen(s: Screen): ReactNode {
   switch (s.name) {
@@ -50,20 +54,35 @@ function renderScreen(s: Screen): ReactNode {
     case 'plans':
       return <PlanLibrary />
     case 'plan':
-      return <PlanOverview />
+      return <PlanHub back />
+    case 'coach':
+      return <CoachIntake />
+    case 'library':
+      return <Library back />
   }
 }
 
 const TABS: { id: Tab; icon: Icon; label: string }[] = [
   { id: 'today', icon: HouseIcon, label: 'Today' },
+  { id: 'plan', icon: CalendarCheckIcon, label: 'Plan' },
   { id: 'progress', icon: ChartLineUpIcon, label: 'Progress' },
-  { id: 'library', icon: BarbellIcon, label: 'Exercises' },
   { id: 'profile', icon: UserIcon, label: 'You' },
 ]
 
 function Dock() {
   const { tab, setTab, push } = useNav()
   const session = useLive((l) => l.session)
+  const start = useLive((l) => l.start)
+  const plan = usePlan()
+  const routines = useRoutines()
+  const sessions = useSessions()
+  const play = async () => {
+    if (session) return push({ name: 'live' })
+    const next = plan && routines && sessions ? planStatus(plan, routines, sessions).next : undefined
+    if (!next) return push({ name: 'train' })
+    await start({ name: next.name, routineId: next.id, items: next.items })
+    push({ name: 'live' })
+  }
   const button = (t: (typeof TABS)[number]) => (
     <button
       key={t.id}
@@ -85,7 +104,7 @@ function Dock() {
           aria-label={session ? 'Back to workout' : 'Start a workout'}
           onClick={() => {
             haptic.tap()
-            push(session ? { name: 'live' } : { name: 'train' })
+            void play()
           }}
           className="press mx-1 grid size-13 place-items-center rounded-full bg-accent text-on-accent shadow-[0_6px_20px_-4px_rgb(217_161_132/0.7)]"
         >
@@ -143,15 +162,15 @@ export function App() {
   if (profile === null) return <Welcome />
 
   const top = stack[stack.length - 1]
-  const fullscreen = top && ['live', 'pick', 'train', 'planner'].includes(top.name)
+  const fullscreen = top && ['live', 'pick', 'train', 'planner', 'coach'].includes(top.name)
 
   return (
     <>
       {/* Every layer keeps its own scroll; only the top one is visible. */}
       <main ref={mainRef} hidden={stack.length > 0} className="fixed inset-0 overflow-y-auto overscroll-contain">
         {tab === 'today' && <Today />}
+        {tab === 'plan' && <PlanHub />}
         {tab === 'progress' && <Progress />}
-        {tab === 'library' && <Library />}
         {tab === 'profile' && <Profile />}
       </main>
       {stack.map((s, i) => (

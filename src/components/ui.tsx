@@ -1,5 +1,6 @@
 import { CaretLeftIcon, CheckIcon, MinusIcon, PlusIcon, type Icon } from '@phosphor-icons/react'
 import { useEffect, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { useNav, useToasts } from '../lib/nav'
 import { haptic } from '../lib/tg'
 
@@ -160,9 +161,10 @@ export function Page({
   )
 }
 
+/** Bottom sheet. Rendered into <body> so it sits above the dock whatever screen opens it. */
 export function Sheet({ open, onClose, children, title }: { open: boolean; onClose: () => void; children: ReactNode; title?: ReactNode }) {
   if (!open) return null
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 flex flex-col justify-end">
       <div className="animate-fade absolute inset-0 bg-black/60 backdrop-blur-[2px]" onClick={onClose} />
       <div className="animate-sheet relative max-h-[88vh] overflow-y-auto rounded-t-[28px] border-t border-line-2 bg-raised px-4 pt-2.5 pb-[calc(var(--safe-bottom)+20px)]">
@@ -170,7 +172,8 @@ export function Sheet({ open, onClose, children, title }: { open: boolean; onClo
         {title && <h2 className="mb-3 text-[21px] font-black tracking-[-0.02em]">{title}</h2>}
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 

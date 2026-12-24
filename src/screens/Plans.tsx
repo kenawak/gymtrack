@@ -255,7 +255,7 @@ export function Planner({ template }: { template?: string }) {
 
 const sameInput = (a: PlanInput, b: PlanInput) => JSON.stringify(a) === JSON.stringify(b)
 
-function Question({ kicker, title, sub, children }: { kicker: string; title: ReactNode; sub?: string; children: ReactNode }) {
+export function Question({ kicker, title, sub, children }: { kicker: string; title: ReactNode; sub?: string; children: ReactNode }) {
   return (
     <div className="animate-rise mt-7">
       <Label>{kicker}</Label>
@@ -266,7 +266,7 @@ function Question({ kicker, title, sub, children }: { kicker: string; title: Rea
   )
 }
 
-function Option({ icon: I, title, text, on, onClick }: { icon: Icon; title: string; text: string; on: boolean; onClick: () => void }) {
+export function Option({ icon: I, title, text, on, onClick }: { icon: Icon; title: string; text: string; on: boolean; onClick: () => void }) {
   return (
     <button
       onClick={() => {
@@ -286,7 +286,7 @@ function Option({ icon: I, title, text, on, onClick }: { icon: Icon; title: stri
   )
 }
 
-function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
+export function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button
       onClick={() => (haptic.select(), onClick())}
@@ -321,7 +321,7 @@ export function WeekdayPicker({ value, onChange }: { value: number[]; onChange: 
   )
 }
 
-function DayCard({ day, onClick, right }: { day: DraftDay | Routine; onClick?: () => void; right?: ReactNode }) {
+export function DayCard({ day, onClick, right }: { day: DraftDay | Routine; onClick?: () => void; right?: ReactNode }) {
   return (
     <Card onClick={onClick} className="p-3.5">
       <div className="mb-2 flex items-center justify-between">
