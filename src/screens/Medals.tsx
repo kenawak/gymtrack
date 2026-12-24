@@ -16,7 +16,7 @@ export function MedalTile({ m, onClick }: { m: MedalView; onClick?: () => void }
   const on = !!m.earnedAt
   return (
     <button onClick={onClick} className="press flex flex-col items-center text-center">
-      <img src={medalSrc(m.id, on)} alt="" loading="lazy" className={`aspect-square w-full max-w-[84px] ${on ? '' : 'opacity-50'}`} />
+      <img src={medalSrc(m.id)} alt="" loading="lazy" className={`aspect-square w-full max-w-[84px] ${on ? '' : 'opacity-40 grayscale'}`} />
       <span className={`mt-1 text-[11.5px] leading-tight font-bold ${on ? '' : 'text-ink-3'}`}>{m.name}</span>
       {!on && m.goal > 1 && (
         <span className="mt-1 h-1 w-12 overflow-hidden rounded-full bg-raised-3">
@@ -55,7 +55,7 @@ export function Medals() {
       <Sheet open={!!open} onClose={() => setOpen(null)}>
         {open && (
           <div className="flex flex-col items-center pb-2 text-center">
-            <img src={medalSrc(open.id, !!open.earnedAt)} alt="" className="animate-pop size-36" />
+            <img src={medalSrc(open.id)} alt="" className={`animate-pop size-40 ${open.earnedAt ? '' : 'opacity-50 grayscale'}`} />
             <h2 className="mt-2 text-[24px] font-black tracking-tight">{open.name}</h2>
             <p className="mt-1 max-w-72 text-[14.5px] font-semibold text-ink-2">{open.line}</p>
             <div className="mt-4 rounded-full bg-raised-2 px-4 py-2 text-[13px] font-bold">

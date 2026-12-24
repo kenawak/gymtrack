@@ -14,7 +14,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icon.svg', 'sounds/rest-over.wav', 'medals/*.webp'],
+      includeAssets: ['icon.svg', 'sounds/rest-over.wav', 'badges/*.svg'],
       manifest: {
         name: 'GymTrack',
         short_name: 'GymTrack',

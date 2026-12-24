@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="exercises75">
+<defs>
+<linearGradient id="exercises75-rimA" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#FFF8DA"/><stop offset="0.3" stop-color="#E9C04C"/><stop offset="0.62" stop-color="#8F6414"/><stop offset="0.84" stop-color="#CB9A2E"/><stop offset="1" stop-color="#FBE48E"/>
+</linearGradient>
+<linearGradient id="exercises75-spec" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.45" stop-color="#fff" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="exercises75-rimB" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#8F6414"/><stop offset="0.5" stop-color="#CB9A2E"/><stop offset="1" stop-color="#FBE48E"/>
+</linearGradient>
+<linearGradient id="exercises75-edge" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#FFF8DA"/><stop offset="0.55" stop-color="#FBE48E" stop-opacity="0.5"/><stop offset="1" stop-color="#45300A" stop-opacity="0.6"/>
+</linearGradient>
+<radialGradient id="exercises75-face" cx="0.36" cy="0.3" r="0.8">
+<stop offset="0" stop-color="#F8DF80"/><stop offset="0.5" stop-color="#E8BE4A"/><stop offset="1" stop-color="#B88520"/>
+</radialGradient>
+<linearGradient id="exercises75-sheen" x1="0" y1="0" x2="0.4" y2="1">
+<stop offset="0" stop-color="#fff" stop-opacity="0.5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+</linearGradient>
+<clipPath id="exercises75-clip"><path d="M128,18L152.5,68.9L187.4,68.6L187.1,103.5L238,128L187.1,152.5L187.4,187.4L152.5,187.1L128,238L103.5,187.1L68.6,187.4L68.9,152.5L18,128L68.9,103.5L68.6,68.6L103.5,68.9Z"/></clipPath>
+<filter id="exercises75-sh" x="-20%" y="-20%" width="140%" height="150%"><feGaussianBlur stdDeviation="4.5"/></filter>
+</defs>
+<path d="M128,18L152.5,68.9L187.4,68.6L187.1,103.5L238,128L187.1,152.5L187.4,187.4L152.5,187.1L128,238L103.5,187.1L68.6,187.4L68.9,152.5L18,128L68.9,103.5L68.6,68.6L103.5,68.9Z" transform="translate(0,6)" fill="#000" stroke="#000" stroke-width="26" stroke-linejoin="round" opacity="0.6" filter="url(#exercises75-sh)"/>
+<path d="M128,18L152.5,68.9L187.4,68.6L187.1,103.5L238,128L187.1,152.5L187.4,187.4L152.5,187.1L128,238L103.5,187.1L68.6,187.4L68.9,152.5L18,128L68.9,103.5L68.6,68.6L103.5,68.9Z" fill="#E9C04C" stroke="url(#exercises75-edge)" stroke-width="26" stroke-linejoin="round"/>
+<path d="M128,18L152.5,68.9L187.4,68.6L187.1,103.5L238,128L187.1,152.5L187.4,187.4L152.5,187.1L128,238L103.5,187.1L68.6,187.4L68.9,152.5L18,128L68.9,103.5L68.6,68.6L103.5,68.9Z" fill="none" stroke="url(#exercises75-rimA)" stroke-width="23.4" stroke-linejoin="round"/>
+<path d="M128,18L152.5,68.9L187.4,68.6L187.1,103.5L238,128L187.1,152.5L187.4,187.4L152.5,187.1L128,238L103.5,187.1L68.6,187.4L68.9,152.5L18,128L68.9,103.5L68.6,68.6L103.5,68.9Z" fill="none" stroke="url(#exercises75-spec)" stroke-width="20" stroke-linejoin="round"/>
+<path d="M128,18L152.5,68.9L187.4,68.6L187.1,103.5L238,128L187.1,152.5L187.4,187.4L152.5,187.1L128,238L103.5,187.1L68.6,187.4L68.9,152.5L18,128L68.9,103.5L68.6,68.6L103.5,68.9Z" fill="none" stroke="#45300A" stroke-width="12" stroke-linejoin="round" opacity="0.75"/>
+<path d="M128,18L152.5,68.9L187.4,68.6L187.1,103.5L238,128L187.1,152.5L187.4,187.4L152.5,187.1L128,238L103.5,187.1L68.6,187.4L68.9,152.5L18,128L68.9,103.5L68.6,68.6L103.5,68.9Z" fill="none" stroke="url(#exercises75-rimB)" stroke-width="10" stroke-linejoin="round"/>
+<path d="M128,18L152.5,68.9L187.4,68.6L187.1,103.5L238,128L187.1,152.5L187.4,187.4L152.5,187.1L128,238L103.5,187.1L68.6,187.4L68.9,152.5L18,128L68.9,103.5L68.6,68.6L103.5,68.9Z" fill="url(#exercises75-face)" stroke="#45300A" stroke-opacity="0.55" stroke-width="3" stroke-linejoin="round"/>
+<g clip-path="url(#exercises75-clip)"><path d="M128,18L152.5,68.9L187.4,68.6L187.1,103.5L238,128L187.1,152.5L187.4,187.4L152.5,187.1L128,238L103.5,187.1L68.6,187.4L68.9,152.5L18,128L68.9,103.5L68.6,68.6L103.5,68.9Z" fill="none" stroke="#FFF8DA" stroke-opacity="0.45" stroke-width="3" stroke-linejoin="round"/></g>
+<g clip-path="url(#exercises75-clip)"><g transform="translate(0.9,1.1)" opacity="0.7"><g transform="translate(81,71) scale(3.9)"><circle cx="12" cy="12" r="10" fill="none" stroke="#FFF2BE" stroke-width="2.6"/><path d="M12,3.5L14.8,12H9.2Z" fill="#B2432A"/><path d="M12,20.5L9.2,12H14.8Z" fill="#FFF2BE"/><circle cx="12" cy="12" r="1.3" fill="#B2432A"/></g></g><g transform="translate(81,71) scale(3.9)"><circle cx="12" cy="12" r="10" fill="none" stroke="#4A2F08" stroke-width="2.6"/><path d="M12,3.5L14.8,12H9.2Z" fill="#B2432A"/><path d="M12,20.5L9.2,12H14.8Z" fill="#4A2F08"/><circle cx="12" cy="12" r="1.3" fill="#B2432A"/></g><g transform="translate(0.9,1.1)" opacity="0.7"><g transform="translate(110.2,171) scale(1.6)" fill="none" stroke="#FFF2BE" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(0,0)" d="M1.5,0H8.5L4,14"/><path transform="translate(12.6,0)" d="M8.5,0H2.5L2,6.2H5A4,4 0 0 1 5,14Q3,14 1.5,12.5"/></g></g><g transform="translate(110.2,171) scale(1.6)" fill="none" stroke="#4A2F08" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(0,0)" d="M1.5,0H8.5L4,14"/><path transform="translate(12.6,0)" d="M8.5,0H2.5L2,6.2H5A4,4 0 0 1 5,14Q3,14 1.5,12.5"/></g></g>
+<g clip-path="url(#exercises75-clip)"><ellipse cx="92" cy="78" rx="104" ry="82" fill="url(#exercises75-sheen)"/></g>
+</svg>

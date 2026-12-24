@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Pulls exercise data, body map, medals and art from GymMane (GPL-3.0, art CC BY-SA 4.0)
+// Pulls exercise data, body map and drawings from GymMane (GPL-3.0, art CC BY-SA 4.0)
 // and writes them into src/data and public/. Safe to re-run to pick up upstream changes.
 //
 //   node scripts/import-gymmane.mjs            # clone or update .cache/gymmane, then import
@@ -14,10 +14,8 @@ const upstream = 'https://github.com/InlitX/GymMane.git'
 const src = process.env.GYMMANE_DIR ?? join(root, '.cache/gymmane')
 const sparse = [
   '/assets/art/',
-  '/assets/badges/',
   '/assets/audio/rest_over.wav',
   '/lib/catalog/',
-  '/lib/l10n/app_en.arb',
   '/LICENSE',
   '/CREDITS.md',
   '/ADDITIONAL_TERMS.md',
@@ -189,17 +187,6 @@ const body = {
   },
 }
 
-// ---- Medals ----
-
-const arb = JSON.parse(readFileSync(join(src, 'lib/l10n/app_en.arb'), 'utf8'))
-const medalIds = readdirSync(join(src, 'assets/badges'))
-  .filter((f) => f.endsWith('.webp') && !f.includes('_off'))
-  .map((f) => f.replace('.webp', ''))
-const cap = (s) => s[0].toUpperCase() + s.slice(1)
-const medals = Object.fromEntries(
-  medalIds.map((id) => [id, { name: arb[`award${cap(id)}Name`] ?? id, line: arb[`award${cap(id)}Line`] ?? '' }]),
-)
-
 // ---- Write ----
 
 const dataDir = join(root, 'src/data')
@@ -207,9 +194,8 @@ mkdirSync(dataDir, { recursive: true })
 const source = { repo: 'https://github.com/InlitX/GymMane', commit }
 writeFileSync(join(dataDir, 'exercises.json'), JSON.stringify({ source, exercises }))
 writeFileSync(join(dataDir, 'body.json'), JSON.stringify({ source, ...body }))
-writeFileSync(join(dataDir, 'medals.json'), JSON.stringify({ source, medals }, null, 1))
 
-for (const [from, to] of [['assets/art', 'public/art'], ['assets/badges', 'public/medals'], ['assets/audio/rest_over.wav', 'public/sounds/rest-over.wav']]) {
+for (const [from, to] of [['assets/art', 'public/art'], ['assets/audio/rest_over.wav', 'public/sounds/rest-over.wav']]) {
   rmSync(join(root, to), { recursive: true, force: true })
   cpSync(join(src, from), join(root, to), { recursive: true })
 }
@@ -217,6 +203,6 @@ const art = readdirSync(join(root, 'public/art')).filter((f) => f.endsWith('.txt
 writeFileSync(join(dataDir, 'art-index.json'), JSON.stringify(art))
 
 const missing = exercises.filter((e) => e.art && !art.includes(e.art)).map((e) => e.id)
-console.log(`GymMane ${commit.slice(0, 7)}: ${exercises.length} exercises, ${art.length} drawings, ${medalIds.length} medals`)
+console.log(`GymMane ${commit.slice(0, 7)}: ${exercises.length} exercises, ${art.length} drawings`)
 console.log(`modes: ${exercises.filter((e) => e.mode === 'time').length} timed, ${exercises.filter((e) => e.mode === 'cardio').length} cardio`)
 if (missing.length) console.warn(`exercises without a drawing: ${missing.join(', ')}`)

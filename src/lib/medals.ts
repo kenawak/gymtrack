@@ -1,4 +1,3 @@
-import meta from '../data/medals.json'
 import { db, getKv, setKv } from './db'
 import { computeStats, type Stats } from './stats'
 
@@ -64,7 +63,45 @@ const DEFS: MedalDef[] = [
 
 export const MEDAL_COUNT = DEFS.length
 
-const text = meta.medals as Record<string, { name: string; line: string }>
+// Our own names and lines for each medal.
+const text: Record<string, { name: string; line: string }> = {
+  firstStep: { name: 'Day one', line: 'You showed up. Everything starts here.' },
+  firstWorkout: { name: 'First sweat', line: 'One workout logged. The hardest one is behind you.' },
+  firstRoutine: { name: 'Game plan', line: 'You have a plan to come back to.' },
+  firstRecord: { name: 'New best', line: 'You beat your own best on a lift.' },
+  streak3: { name: 'Warming up', line: 'Three training days without falling off.' },
+  streak7: { name: 'On a roll', line: 'Seven training days in a row.' },
+  streak30: { name: 'Locked in', line: 'Thirty training days and still going.' },
+  streak100: { name: 'Unbreakable', line: 'A hundred training days with no long breaks.' },
+  streak365: { name: 'Year of iron', line: 'A full year of showing up.' },
+  workouts10: { name: 'Ten down', line: 'Ten workouts logged.' },
+  workouts50: { name: 'Fifty strong', line: 'Fifty workouts. This is a habit now.' },
+  workouts100: { name: 'Centurion', line: 'A hundred workouts in the book.' },
+  workouts365: { name: 'One a day', line: '365 workouts, one for every day of a year.' },
+  workouts500: { name: 'Five hundred club', line: 'Five hundred workouts. Few get here.' },
+  workouts1000: { name: 'Thousand club', line: 'A thousand workouts. Legendary.' },
+  tonne1: { name: 'First tonne', line: '1,000 kg lifted across all your sets.' },
+  tonnes10: { name: 'Ten tonnes', line: '10,000 kg moved. About a loaded truck.' },
+  tonnes100: { name: 'Hundred tonnes', line: '100,000 kg lifted in total.' },
+  tonnes1000: { name: 'Mountain mover', line: 'A million kilos. You moved a small mountain.' },
+  sets100: { name: 'Hundred sets', line: 'A hundred working sets done.' },
+  sets1000: { name: 'Thousand sets', line: 'A thousand working sets done.' },
+  sets10000: { name: 'Ten thousand sets', line: 'Ten thousand sets. Absurd. Brilliant.' },
+  hours10: { name: 'Ten hours', line: 'Ten hours of training logged.' },
+  hours50: { name: 'Fifty hours', line: 'Fifty hours under the bar.' },
+  hours100: { name: 'Hundred hours', line: 'A hundred hours of work.' },
+  hours500: { name: 'Five hundred hours', line: 'Five hundred hours. That is mastery territory.' },
+  km5: { name: 'First 5K', line: '5 km of cardio covered.' },
+  km21: { name: 'Half marathon', line: '21 km covered in total.' },
+  km42: { name: 'Marathon', line: "42 km. A marathon's worth." },
+  km100: { name: 'Hundred K', line: '100 km on your feet, bike or rower.' },
+  km250: { name: 'Long road', line: '250 km covered. Keep rolling.' },
+  records100: { name: 'Record hunter', line: 'A hundred personal bests beaten.' },
+  heavyDay: { name: 'Heavy day', line: '10,000 kg lifted in a single workout.' },
+  earlyBird: { name: 'Early bird', line: '25 workouts started before 7am.' },
+  exercises75: { name: 'Explorer', line: '75 different exercises tried.' },
+  winter: { name: 'Holiday grind', line: 'Five workouts between Dec 20 and Jan 6.' },
+}
 
 export interface MedalView {
   id: string
@@ -85,8 +122,7 @@ export function medalViews(st: Stats, ctx: MedalCtx, earned: Record<string, numb
   return DEFS.filter((d) => d.id !== 'winter' || earned.winter || inWinter(ctx.now)).map((d) => ({
     id: d.id,
     name: text[d.id]?.name ?? d.id,
-    // GymMane's lines mention the app by name in one place; keep ours neutral.
-    line: (text[d.id]?.line ?? '').replace('Welcome to GymMane.', 'Welcome in.'),
+    line: text[d.id]?.line ?? '',
     goal: d.goal,
     value: Math.min(d.value(st, ctx), d.goal),
     unit: d.unit,
@@ -111,4 +147,5 @@ export async function checkMedals(): Promise<MedalView[]> {
   return fresh.map((m) => ({ ...m, earnedAt: now }))
 }
 
-export const medalSrc = (id: string, on = true) => `/medals/${id}${on ? '' : '_off'}.webp`
+/** Locked medals use the same art, greyed out with CSS (see MedalImg). */
+export const medalSrc = (id: string) => `/badges/${id}.svg`
