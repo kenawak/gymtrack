@@ -1,0 +1,172 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/nunito';
+@import '@fontsource-variable/archivo';
+@import '@fontsource/space-mono/400.css';
+@import '@fontsource/space-mono/700.css';
+
+/* One theme on purpose: warm espresso black, one copper accent (GymMane's palette). */
+@theme {
+  --color-page: #0a0908;
+  --color-raised: #181615;
+  --color-raised-2: #232120;
+  --color-raised-3: #2e2b29;
+  --color-line: rgb(255 255 255 / 0.07);
+  --color-line-2: rgb(255 255 255 / 0.12);
+  --color-ink: #ffffff;
+  --color-ink-2: #a19c97;
+  --color-ink-3: #6b6661;
+  --color-accent: #d9a184;
+  --color-accent-deep: #b98f72;
+  --color-accent-soft: rgb(217 161 132 / 0.14);
+  --color-on-accent: #1a120d;
+  --color-sage: #8fa377;
+  --color-sage-soft: rgb(143 163 119 / 0.16);
+  --color-info: #7fa8c9;
+  --color-info-soft: rgb(127 168 201 / 0.14);
+  --color-warn: #e0b15a;
+  --color-warn-soft: rgb(224 177 90 / 0.14);
+  --color-danger: #e5674c;
+  --color-danger-soft: rgb(229 103 76 / 0.14);
+  --color-heat-0: #211f1d;
+
+  --font-sans: 'Nunito Variable', system-ui, sans-serif;
+  --font-display: 'Archivo Variable', 'Nunito Variable', system-ui, sans-serif;
+  --font-mono: 'Space Mono', ui-monospace, monospace;
+
+  --radius-card: 22px;
+  --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+:root {
+  color-scheme: dark;
+  /* Telegram reports its own safe areas; tg.ts writes them into these. */
+  --tg-top: 0px;
+  --tg-bottom: 0px;
+  --safe-top: max(env(safe-area-inset-top), var(--tg-top));
+  --safe-bottom: max(env(safe-area-inset-bottom), var(--tg-bottom));
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+input,
+textarea {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* Warm glow behind the top of every screen, like a light over the rack. */
+.glow {
+  background:
+    radial-gradient(120% 60% at 50% -10%, rgb(217 161 132 / 0.13), transparent 60%),
+    radial-gradient(60% 40% at 100% 0%, rgb(185 143 114 / 0.08), transparent 70%);
+}
+
+.dots {
+  background-image: radial-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+
+@utility label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-ink-3);
+}
+
+@utility num {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+
+@utility press {
+  transition: transform 160ms var(--ease-spring), opacity 160ms;
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+@utility scroll-hide {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(217 161 132 / 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgb(217 161 132 / 0);
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+
+.animate-sheet {
+  animation: sheet-in 380ms var(--ease-spring);
+}
+.animate-fade {
+  animation: fade-in 220ms ease-out;
+}
+.animate-pop {
+  animation: pop 420ms var(--ease-spring);
+}
+.animate-rise {
+  animation: rise 360ms var(--ease-spring) both;
+}
+.pulse-dot {
+  animation: pulse-dot 1.8s ease-in-out infinite;
+}

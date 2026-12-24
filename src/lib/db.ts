@@ -1,0 +1,98 @@
+import Dexie, { type EntityTable } from 'dexie'
+
+export type SetType = 'normal' | 'warmup' | 'drop' | 'failure'
+
+export interface WorkSet {
+  reps?: number
+  kg?: number
+  sec?: number
+  km?: number
+  done: boolean
+  type?: SetType
+}
+
+export interface SessionExercise {
+  key: string
+  exId: string
+  sets: WorkSet[]
+  note?: string
+}
+
+export interface Session {
+  id: string
+  name: string
+  startedAt: number
+  endedAt?: number
+  routineId?: string
+  exercises: SessionExercise[]
+  note?: string
+}
+
+export interface RoutineItem {
+  exId: string
+  sets: number
+  reps?: number
+  sec?: number
+}
+
+export interface Routine {
+  id: string
+  name: string
+  color: string
+  items: RoutineItem[]
+  createdAt: number
+}
+
+export interface Profile {
+  name: string
+  unit: 'kg' | 'lb'
+  sex: 'male' | 'female'
+  restSec: number
+  weeklyGoal: number
+  bodyweight?: number
+  equipment: string[]
+  createdAt: number
+}
+
+interface Kv {
+  key: string
+  value: unknown
+}
+
+export const db = new Dexie('gymtrack') as Dexie & {
+  sessions: EntityTable<Session, 'id'>
+  routines: EntityTable<Routine, 'id'>
+  kv: EntityTable<Kv, 'key'>
+}
+
+db.version(1).stores({
+  sessions: 'id, startedAt, routineId',
+  routines: 'id, createdAt',
+  kv: 'key',
+})
+
+export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8)
+
+export async function getKv<T>(key: string, fallback: T): Promise<T> {
+  const row = await db.kv.get(key)
+  return (row?.value as T) ?? fallback
+}
+
+export const setKv = (key: string, value: unknown) => db.kv.put({ key, value })
+
+export const defaultProfile = (): Profile => ({
+  name: '',
+  unit: 'kg',
+  sex: 'male',
+  restSec: 90,
+  weeklyGoal: 3,
+  equipment: [],
+  createdAt: Date.now(),
+})
+
+export async function finishedSessions() {
+  const all = await db.sessions.orderBy('startedAt').toArray()
+  return all.filter((s) => s.endedAt)
+}
+
+export const ROUTINE_COLORS = ['#d9a184', '#8fa377', '#7fa8c9', '#e0b15a', '#c98fa8', '#a89bd9']

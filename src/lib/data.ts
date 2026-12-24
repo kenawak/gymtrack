@@ -1,0 +1,159 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useMemo } from 'react'
+import { db, defaultProfile, getKv, setKv, ROUTINE_COLORS, type Profile, type Routine, type Session, type WorkSet } from './db'
+import { getExercise, modeOf } from './catalog'
+import { checkMedals } from './medals'
+import { computeStats } from './stats'
+import { tgFirstName } from './tg'
+
+export function useProfile() {
+  return useLiveQuery(async () => ((await db.kv.get('profile'))?.value as Profile | undefined) ?? null)
+}
+
+export async function saveProfile(patch: Partial<Profile>) {
+  const current = await getKv<Profile | null>('profile', null)
+  await setKv('profile', { ...(current ?? defaultProfile()), ...patch })
+}
+
+export function useSessions() {
+  return useLiveQuery(() => db.sessions.orderBy('startedAt').toArray())
+}
+
+export function useStats() {
+  const sessions = useSessions()
+  return useMemo(() => (sessions ? computeStats(sessions) : undefined), [sessions])
+}
+
+export function useRoutines() {
+  return useLiveQuery(() => db.routines.orderBy('createdAt').toArray())
+}
+
+export function useEarned() {
+  return useLiveQuery(() => getKv<Record<string, number>>('medals', {}))
+}
+
+// ---- Sample data, so a first look never lands on empty screens ----
+
+const SAMPLE = 'sample-'
+
+// [exercise id, sets, starting kg]; ids from the GymMane catalogue. Unknown ids are skipped.
+const PPL: { name: string; color: string; items: [string, number, number][] }[] = [
+  {
+    name: 'Push',
+    color: ROUTINE_COLORS[0],
+    items: [['EIeI8Vf', 4, 70], ['ns0SIbU', 3, 24], ['3d7wHyd', 3, 18], ['DsgkuIt', 3, 10], ['rope-tricep-pushdown', 3, 25]],
+  },
+  {
+    name: 'Pull',
+    color: ROUTINE_COLORS[1],
+    items: [['lBDjFxJ', 4, 0], ['eZyBC3j', 4, 60], ['RVwzP10', 3, 55], ['face-pull', 3, 20], ['slDvUAU', 3, 14]],
+  },
+  {
+    name: 'Legs',
+    color: ROUTINE_COLORS[2],
+    items: [['qXTaZnJ', 4, 90], ['wQ2c4XD', 3, 80], ['7zdxRTl', 3, 140], ['C5jncD2', 3, 40], ['8ozhUIZ', 4, 60]],
+  },
+]
+
+export async function loadSample() {
+  const now = Date.now()
+  const day = 86400000
+  const routines: Routine[] = PPL.map((r, i) => ({
+    id: `${SAMPLE}r${i}`,
+    name: r.name,
+    color: r.color,
+    createdAt: now - 80 * day + i,
+    items: r.items.filter(([id]) => getExercise(id)).map(([exId, sets]) => ({ exId, sets, reps: 8 })),
+  }))
+  const sessions: Session[] = []
+  // Ten weeks of push/pull/legs, three or four days a week, slowly getting stronger.
+  let k = 0
+  for (let d = 70; d >= 1; d--) {
+    const date = new Date(now - d * day)
+    const dow = date.getDay()
+    if (![1, 2, 4, 6].includes(dow) || (dow === 6 && d % 14 < 7)) continue
+    const r = PPL[k % 3]
+    const weeks = (70 - d) / 7
+    date.setHours(dow === 6 ? 10 : 18, 15 + (d % 4) * 7, 0, 0)
+    const start = date.getTime()
+    const exercises = r.items
+      .filter(([id]) => getExercise(id))
+      .map(([exId, setCount, base], j) => {
+        const mode = modeOf(getExercise(exId))
+        const kg = base ? Math.round((base * (1 + weeks * 0.025)) / 2.5) * 2.5 : undefined
+        const sets: WorkSet[] = Array.from({ length: setCount }, (_, s) =>
+          mode === 'time'
+            ? { sec: 45 + weeks * 3, done: true }
+            : { reps: Math.max(5, (kg ? 10 : 9) - s - (weeks > 6 && j === 0 ? 2 : 0) + Math.round(weeks / 4)), kg, done: true },
+        )
+        return { key: `${k}-${j}`, exId, sets }
+      })
+    sessions.push({ id: `${SAMPLE}${k}`, name: r.name, routineId: `${SAMPLE}r${k % 3}`, startedAt: start, endedAt: start + (52 + (d % 5) * 4) * 60000, exercises })
+    k++
+  }
+  await db.transaction('rw', db.sessions, db.routines, db.kv, async () => {
+    await db.routines.bulkPut(routines)
+    await db.sessions.bulkPut(sessions)
+    const p = await getKv<Profile | null>('profile', null)
+    if (!p) await setKv('profile', { ...defaultProfile(), name: tgFirstName() })
+    await setKv('sample', true)
+  })
+  await checkMedals()
+}
+
+export async function clearSample() {
+  await db.transaction('rw', db.sessions, db.routines, db.kv, async () => {
+    await db.sessions.where('id').startsWith(SAMPLE).delete()
+    await db.routines.where('id').startsWith(SAMPLE).delete()
+    await setKv('sample', false)
+    await setKv('medals', {})
+  })
+  await checkMedals()
+}
+
+export const useHasSample = () => useLiveQuery(() => getKv('sample', false))
+
+// ---- Backup ----
+
+export interface Backup {
+  app: 'gymtrack'
+  version: 1
+  exportedAt: number
+  profile: Profile | null
+  sessions: Session[]
+  routines: Routine[]
+  medals: Record<string, number>
+}
+
+export async function makeBackup(): Promise<Backup> {
+  const [profile, sessions, routines, medals] = await Promise.all([
+    getKv<Profile | null>('profile', null),
+    db.sessions.toArray(),
+    db.routines.toArray(),
+    getKv<Record<string, number>>('medals', {}),
+  ])
+  return { app: 'gymtrack', version: 1, exportedAt: Date.now(), profile, sessions: sessions.filter((s) => s.endedAt), routines, medals }
+}
+
+/** Merge a backup in: same ids are overwritten, nothing else is removed. */
+export async function restoreBackup(raw: string) {
+  const b = JSON.parse(raw) as Backup
+  if (b.app !== 'gymtrack' || !Array.isArray(b.sessions)) throw new Error('This file is not a GymTrack backup')
+  await db.transaction('rw', db.sessions, db.routines, db.kv, async () => {
+    await db.sessions.bulkPut(b.sessions)
+    await db.routines.bulkPut(b.routines ?? [])
+    if (b.profile) await setKv('profile', b.profile)
+    const medals = await getKv<Record<string, number>>('medals', {})
+    await setKv('medals', { ...b.medals, ...medals })
+  })
+  await checkMedals()
+  return b.sessions.length
+}
+
+export async function eraseAll() {
+  await db.transaction('rw', db.sessions, db.routines, db.kv, async () => {
+    await db.sessions.clear()
+    await db.routines.clear()
+    await db.kv.clear()
+  })
+}

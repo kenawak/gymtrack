@@ -1,0 +1,172 @@
+{
+ "source": {
+  "repo": "https://github.com/InlitX/GymMane",
+  "commit": "782a9960eac14ac7009f43ea1987556c5fada6d7"
+ },
+ "medals": {
+  "earlyBird": {
+   "name": "Early bird",
+   "line": "Twenty-five workouts started before 7 am."
+  },
+  "exercises75": {
+   "name": "Explorer",
+   "line": "Seventy-five different exercises trained."
+  },
+  "firstRecord": {
+   "name": "First record",
+   "line": "You beat your best lift on an exercise."
+  },
+  "firstRoutine": {
+   "name": "First routine",
+   "line": "You have a plan to come back to."
+  },
+  "firstStep": {
+   "name": "First step",
+   "line": "Welcome to GymMane. This one is on the house."
+  },
+  "firstWorkout": {
+   "name": "First workout",
+   "line": "The first one is logged. That is the hard one."
+  },
+  "food1": {
+   "name": "First bite",
+   "line": "Your first meal logged."
+  },
+  "food100": {
+   "name": "Fuel keeper",
+   "line": "A hundred days of meals logged."
+  },
+  "food30": {
+   "name": "Kitchen habit",
+   "line": "Food logged on thirty different days."
+  },
+  "food7": {
+   "name": "A week on the plate",
+   "line": "Food logged on seven different days."
+  },
+  "heavyDay": {
+   "name": "Heavy day",
+   "line": "Ten tonnes moved in a single workout."
+  },
+  "hours10": {
+   "name": "Ten hours",
+   "line": "Ten hours of training on the clock."
+  },
+  "hours100": {
+   "name": "One hundred hours",
+   "line": "A hundred hours under the bar, stopwatch in hand."
+  },
+  "hours50": {
+   "name": "Fifty hours",
+   "line": "Fifty hours inside the gym."
+  },
+  "hours500": {
+   "name": "Five hundred hours",
+   "line": "Five hundred hours of training on the clock."
+  },
+  "km100": {
+   "name": "The hundred",
+   "line": "A hundred kilometres behind you."
+  },
+  "km21": {
+   "name": "Half marathon",
+   "line": "Twenty-one kilometres covered in total."
+  },
+  "km250": {
+   "name": "Long road",
+   "line": "Two hundred and fifty kilometres covered."
+  },
+  "km42": {
+   "name": "Marathon",
+   "line": "A full marathon of distance, piece by piece."
+  },
+  "km5": {
+   "name": "First 5K",
+   "line": "Five kilometres of cardio in total."
+  },
+  "records100": {
+   "name": "Record hunter",
+   "line": "A hundred personal records broken."
+  },
+  "sets100": {
+   "name": "One hundred sets",
+   "line": "A hundred sets finished, one at a time."
+  },
+  "sets1000": {
+   "name": "A thousand sets",
+   "line": "One set at a time, a thousand of them."
+  },
+  "sets10000": {
+   "name": "Ten thousand",
+   "line": "Ten thousand sets finished, one at a time."
+  },
+  "streak100": {
+   "name": "One hundred days",
+   "line": "A hundred days in a row. That is not motivation any more, that is who you are."
+  },
+  "streak3": {
+   "name": "Three in a row",
+   "line": "Three days straight. This is how it starts."
+  },
+  "streak30": {
+   "name": "Thirty days",
+   "line": "A month straight. This is a habit now."
+  },
+  "streak365": {
+   "name": "A whole year",
+   "line": "A streak of 365 days. Few ever get here."
+  },
+  "streak7": {
+   "name": "Seven days",
+   "line": "A full week without missing a day."
+  },
+  "tonne1": {
+   "name": "One tonne",
+   "line": "A thousand kilos lifted across your sets."
+  },
+  "tonnes10": {
+   "name": "Ten tonnes",
+   "line": "Ten thousand kilos have gone through your hands."
+  },
+  "tonnes100": {
+   "name": "One hundred tonnes",
+   "line": "Everything you have lifted adds up to 100,000 kg."
+  },
+  "tonnes1000": {
+   "name": "A thousand tonnes",
+   "line": "A million kilos lifted across your sets."
+  },
+  "water30": {
+   "name": "Well watered",
+   "line": "Water logged on thirty different days."
+  },
+  "winter": {
+   "name": "Winter edition",
+   "line": "Five workouts between 20 December and 6 January. Only while winter lasts."
+  },
+  "workouts10": {
+   "name": "Ten workouts",
+   "line": "The first ten are the ones that decide it."
+  },
+  "workouts100": {
+   "name": "One hundred workouts",
+   "line": "A hundred sessions logged, start to finish."
+  },
+  "workouts1000": {
+   "name": "The thousand",
+   "line": "A thousand workouts. A life of training."
+  },
+  "workouts365": {
+   "name": "Three hundred and sixty-five",
+   "line": "A workout for every day of a year, logged one by one."
+  },
+  "workouts50": {
+   "name": "Fifty workouts",
+   "line": "Fifty sessions behind you."
+  },
+  "workouts500": {
+   "name": "Five hundred",
+   "line": "Five hundred workouts logged."
+  }
+ }
+}
