@@ -1,5 +1,6 @@
 import {
   ArrowSquareOutIcon,
+  CalendarCheckIcon,
   CaretRightIcon,
   CloudArrowDownIcon,
   DownloadSimpleIcon,
@@ -21,6 +22,7 @@ import { toast, useNav } from '../lib/nav'
 import { levelOf } from '../lib/stats'
 import { haptic, tg } from '../lib/tg'
 import { MedalTile, useMedals } from './Medals'
+import { usePlan } from './Plans'
 
 export function Profile() {
   const profile = useProfile()
@@ -28,6 +30,7 @@ export function Profile() {
   const medals = useMedals()
   const hasSample = useHasSample()
   const push = useNav((n) => n.push)
+  const plan = usePlan()
   const [erase, setErase] = useState(false)
   const [paste, setPaste] = useState(false)
   const [pasted, setPasted] = useState('')
@@ -127,6 +130,15 @@ export function Profile() {
         ))}
       </div>
 
+      <Card onClick={() => push(plan ? { name: 'plan' } : { name: 'plans' })} className="mt-7 flex items-center gap-3 p-4">
+        <CalendarCheckIcon size={22} weight="duotone" className="text-accent" />
+        <div className="min-w-0 flex-1">
+          <div className="label">Your plan</div>
+          <div className="text-[16px] font-extrabold">{plan ? plan.name : 'No plan yet. Pick one'}</div>
+        </div>
+        <CaretRightIcon size={15} className="text-ink-3" />
+      </Card>
+
       <Label className="mt-7 mb-2">Settings</Label>
       <Card className="divide-y divide-line">
         <Row label="Name">
@@ -146,9 +158,11 @@ export function Profile() {
         <Row label="Rest timer">
           <Nudge value={clock(profile.restSec * 1000)} onLess={() => set({ restSec: Math.max(0, profile.restSec - 15) })} onMore={() => set({ restSec: profile.restSec + 15 })} />
         </Row>
-        <Row label="Weekly goal">
-          <Nudge value={plural(profile.weeklyGoal, 'day')} onLess={() => set({ weeklyGoal: Math.max(1, profile.weeklyGoal - 1) })} onMore={() => set({ weeklyGoal: Math.min(7, profile.weeklyGoal + 1) })} />
-        </Row>
+        {!plan && (
+          <Row label="Weekly goal">
+            <Nudge value={plural(profile.weeklyGoal, 'day')} onLess={() => set({ weeklyGoal: Math.max(1, profile.weeklyGoal - 1) })} onMore={() => set({ weeklyGoal: Math.min(7, profile.weeklyGoal + 1) })} />
+          </Row>
+        )}
         <div className="px-4 py-3.5">
           <div className="text-[15px] font-bold">Equipment you have</div>
           <div className="mt-0.5 text-[12.5px] font-semibold text-ink-3">Suggestions only use what's picked. None picked means everything.</div>
@@ -207,7 +221,7 @@ export function Profile() {
       <Card className="p-4">
         <div className="text-[15px] font-extrabold">Based on GymMane by InlitX</div>
         <p className="mt-1.5 text-[13px] leading-relaxed font-semibold text-ink-3">
-          GymTrack is free software under the GNU GPL v3. Exercise data, body map and medals come from GymMane. Exercise drawings are from Workout Guide by Bryl
+          GymTrack is free software under the GNU GPL v3. Exercise data and the body map come from GymMane; medals and plans are GymTrack's own. Exercise drawings are from Workout Guide by Bryl
           Lim, Everkinetic and Open Exercise Art by Alex Mollard, under CC BY-SA 4.0. Fonts: Nunito, Archivo and Space Mono, under the SIL Open Font License.
         </p>
         <a href="https://github.com/InlitX/GymMane" target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-bold text-accent">

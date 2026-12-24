@@ -6,12 +6,13 @@ Based on GymMane by InlitX.
 
 ## What it does
 
+- **Plans you can stick to.** Nine ready-made plans (Starter Full Body, Push Pull Legs, Upper / Lower, Strength Basics, Home No Equipment, Home Dumbbells, Glutes & Legs, Lean & Fit, Busy Week) or one built from five questions: goal, gym or home and the kit you have, days a week and which days, session length, focus muscles and experience. Every movement resolves to an exercise you can actually do with your kit. Today shows the day's workout; rep targets, rest times and automatic weight increases (double progression) are built in.
 - **Body map → session.** Tap muscles front and back, get a suggested workout, swap or add exercises, start.
 - **Live workout.** Animated drawing for each exercise, reps and weight steppers prefilled from last time, warm-up, drop and failure sets, a rest timer with a bell and haptics, and a pill that follows you around the app while a workout runs.
 - **515 exercises** with animated drawings, steps, muscles worked, and your own history and estimated 1RM chart.
 - **Progress.** Total volume, a consistency heatmap, weekly volume, a 30-day muscle map and your best lifts.
 - **Routines** you can build, edit, start, or save from any past workout.
-- **Levels, streaks, records and 36 medals.**
+- **Levels, streaks, records and 36 medals,** with medal art made for GymTrack.
 - **Your data stays on the device.** No account and no server. JSON backup and restore; in Telegram the backup is copied as text.
 
 ## Run it
@@ -24,6 +25,8 @@ node scripts/shots.mjs http://localhost:5173 shots   # phone screenshots of ever
 ```
 
 ## Telegram
+
+Live at [@GymTrackAppBot](https://t.me/GymTrackAppBot) (tap **Train**), and on the web at https://gymtrack-eq7.pages.dev.
 
 The app works as a Mini App without any backend. Deploy `dist/` to any HTTPS static host, then in [@BotFather](https://t.me/BotFather):
 
@@ -46,8 +49,6 @@ pnpm import:gymmane
 |---|---|---|
 | Exercise catalogue (515), timed/cardio modes | `src/data/exercises.json` | `lib/catalog/exercise_catalog.dart` |
 | Body map, male and female | `src/data/body.json` | `lib/catalog/body_svg*.dart` |
-| Medal names and descriptions | `src/data/medals.json` | `lib/l10n/app_en.arb` |
-| Medal art | `public/medals/` | `assets/badges/` |
 | Exercise drawings (2–3 frames per file) | `public/art/` | `assets/art/` |
 | Rest bell | `public/sounds/rest-over.wav` | `assets/audio/` |
 
@@ -55,7 +56,7 @@ The drawings are 27 MB in total, so the service worker caches each one the first
 
 ## License
 
-The code is [GPL-3.0](LICENSE). It is based on GymMane by InlitX, whose additional term under GPL section 7(b) requires keeping the attribution "Based on GymMane by InlitX"; the app shows it under *You → About*.
+The code is [GPL-3.0](LICENSE). The medal art in `public/badges/` and the plan engine are original to GymTrack. It is based on GymMane by InlitX, whose additional term under GPL section 7(b) requires keeping the attribution "Based on GymMane by InlitX"; the app shows it under *You → About*.
 
 The exercise drawings in `public/art/` come from [Workout Guide](https://github.com/bryllim/workout-guide) by Bryl Lim, [Everkinetic](https://github.com/everkinetic/data) and [Open Exercise Art](https://github.com/AlexMollard/Open-Exercise-Art) by Alex Mollard, and stay under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). See GymMane's [CREDITS.md](https://github.com/InlitX/GymMane/blob/main/CREDITS.md) for how each was made.
 

@@ -5,6 +5,7 @@ import { db, getKv, setKv, uid, type RoutineItem, type Session, type SessionExer
 type Item = Pick<RoutineItem, 'exId'> & Partial<RoutineItem>
 import { checkMedals, type MedalView } from './medals'
 import { computeStats, isWork, recordsIn, sessionTotals, type Record } from './stats'
+import { increment } from './plans'
 import { confirmClose, haptic } from './tg'
 
 export interface Rest {
@@ -52,18 +53,27 @@ async function lastFor(exId: string): Promise<WorkSet[] | undefined> {
   }
 }
 
-/** New sets for an exercise: last time's numbers, else the routine's target, else a sane default. */
+/**
+ * New sets for an exercise: last time's numbers, else the plan's target, else a sane default.
+ * Plans use double progression: once every set reaches the top of the rep range, the weight
+ * goes up and the reps start again from the bottom.
+ */
 async function seed(exId: string, item?: Item): Promise<SessionExercise> {
   const mode = modeOf(getExercise(exId))
   const last = await lastFor(exId)
   const count = item?.sets ?? last?.length ?? (mode === 'cardio' ? 1 : 3)
+  const topKg = Math.max(0, ...(last ?? []).map((x) => x.kg ?? 0))
+  const earned = !!(item?.repsMax && last?.length && topKg > 0 && last.every((x) => (x.reps ?? 0) >= item.repsMax!))
+  const bump = earned ? increment(exId) : undefined
   const sets: WorkSet[] = Array.from({ length: count }, (_, i) => {
     const prev = last?.[Math.min(i, (last?.length ?? 1) - 1)]
-    if (mode === 'time') return { sec: item?.sec ?? prev?.sec ?? 30, done: false }
+    if (mode === 'time') return { sec: prev?.sec ?? item?.sec ?? 30, done: false }
     if (mode === 'cardio') return { sec: prev?.sec ?? 1200, km: prev?.km, done: false }
-    return { reps: item?.reps ?? prev?.reps ?? 10, kg: prev?.kg, done: false }
+    if (bump) return { reps: item?.reps ?? prev?.reps ?? 10, kg: topKg + bump, done: false }
+    return { reps: prev?.reps ?? item?.reps ?? 10, kg: prev?.kg, done: false }
   })
-  return { key: uid(), exId, sets }
+  const target = item && (item.reps || item.sec || item.rest) ? { reps: item.reps, repsMax: item.repsMax, sec: item.sec, rest: item.rest } : undefined
+  return { key: uid(), exId, sets, target, bump }
 }
 
 const persist = (session: Session | null, rest: Rest | null) => {
@@ -144,7 +154,8 @@ export const useLive = create<Live>((set, get) => {
       haptic.success()
       const mode = modeOf(getExercise(ex.exId))
       const lastOfAll = s.exercises.every((e) => e.sets.every((x, k) => x.done || (e.key === key && k === i)))
-      if (mode !== 'cardio' && !lastOfAll && restSec > 0) get().startRest(restSec)
+      const rest = ex.target?.rest ?? restSec
+      if (mode !== 'cardio' && !lastOfAll && rest > 0) get().startRest(rest)
     },
 
     startRest(sec) {

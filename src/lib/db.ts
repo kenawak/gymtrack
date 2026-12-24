@@ -16,6 +16,10 @@ export interface SessionExercise {
   exId: string
   sets: WorkSet[]
   note?: string
+  /** What the plan asks for, shown while training and used for progression. */
+  target?: { reps?: number; repsMax?: number; sec?: number; rest?: number }
+  /** Weight added since last time because every set hit the top of the range. */
+  bump?: number
 }
 
 export interface Session {
@@ -32,7 +36,10 @@ export interface RoutineItem {
   exId: string
   sets: number
   reps?: number
+  /** Top of the rep range; reaching it on every set means add weight next time. */
+  repsMax?: number
   sec?: number
+  rest?: number
 }
 
 export interface Routine {
@@ -41,6 +48,8 @@ export interface Routine {
   color: string
   items: RoutineItem[]
   createdAt: number
+  /** Set when this routine is a day of the active plan. */
+  planId?: string
 }
 
 export interface Profile {

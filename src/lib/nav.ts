@@ -13,6 +13,9 @@ export type Screen =
   | { name: 'medals' }
   | { name: 'settings' }
   | { name: 'pick'; purpose: 'live' | 'routine' }
+  | { name: 'planner'; template?: string }
+  | { name: 'plans' }
+  | { name: 'plan' }
 
 interface Nav {
   tab: Tab

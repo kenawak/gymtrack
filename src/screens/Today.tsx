@@ -1,4 +1,7 @@
-import { ArrowRightIcon, CheckIcon, FlameIcon, PlayIcon, PlusIcon, SparkleIcon } from '@phosphor-icons/react'
+import { ArrowRightIcon, CalendarCheckIcon, CheckIcon, FlameIcon, PlayIcon, PlusIcon, SparkleIcon } from '@phosphor-icons/react'
+import { Art } from '../components/Art'
+import { planStatus } from '../lib/plans'
+import { usePlan } from './Plans'
 import { Button, Card, Empty, Label, Page } from '../components/ui'
 import { getExercise } from '../lib/catalog'
 import { loadSample, useProfile, useRoutines, useStats } from '../lib/data'
@@ -17,14 +20,17 @@ function greeting() {
 export function Today() {
   const profile = useProfile()
   const stats = useStats()
-  const routines = useRoutines()
+  const allRoutines = useRoutines()
+  const routines = allRoutines?.filter((r) => !r.planId)
+  const plan = usePlan()
   const push = useNav((n) => n.push)
   const start = useLive((l) => l.start)
   const live = useLive((l) => l.session)
   if (!profile || !stats) return null
+  const st = plan && allRoutines ? planStatus(plan, allRoutines, stats.sessions) : null
 
   const name = profile.name || tgFirstName()
-  const goal = profile.weeklyGoal
+  const goal = plan?.weekdays.length ?? profile.weeklyGoal
   const week = startOfWeek(Date.now())
   const days = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(week)
@@ -46,9 +52,23 @@ export function Today() {
   return (
     <Page kicker={fmtDate(Date.now(), { weekday: 'long', month: 'long', day: 'numeric' })} title={`${greeting()}${name ? `, ${name}` : ''}`}>
       <Card className="dots relative mt-2 overflow-hidden p-5">
-        <Label>This week</Label>
+        <Label>{st && plan ? `Week ${st.week} · ${plan.name}` : 'This week'}</Label>
         <h2 className="mt-2 text-[30px] leading-[1.05] font-black tracking-[-0.04em]">
-          {done >= goal ? (
+          {st?.next && !live ? (
+            st.trainToday ? (
+              <>
+                Today: <span className="text-accent">{st.next.name}</span>
+              </>
+            ) : st.doneToday ? (
+              <>
+                Done for today. <span className="text-accent">{st.next.name}</span> is next.
+              </>
+            ) : (
+              <>
+                Rest day. <span className="text-accent">{st.next.name}</span> on {fmtDate(st.nextDate.getTime(), { weekday: 'long' })}.
+              </>
+            )
+          ) : done >= goal ? (
             <>
               Goal hit. <span className="text-accent">{plural(done, 'workout')}</span> in.
             </>
@@ -65,14 +85,30 @@ export function Today() {
             </>
           )}
         </h2>
+        {st?.next && !live && (
+          <button onClick={() => push({ name: 'plan' })} className="mt-3 flex items-center gap-2 text-left">
+            <div className="flex -space-x-2">
+              {st.next.items.slice(0, 4).map((it) => (
+                <div key={it.exId} className="grid size-9 place-items-center rounded-full border-2 border-raised bg-raised-2 text-ink/85">
+                  <Art exId={it.exId} className="size-7" />
+                </div>
+              ))}
+            </div>
+            <span className="text-[13px] font-semibold text-ink-2">
+              {st.next.items.length} exercises · about {plan!.input.minutes} min
+            </span>
+          </button>
+        )}
         <div className="mt-5 flex justify-between">
-          {days.map((d) => {
+          {days.map((d, k) => {
             const key = dayKey(d)
             const trained = stats.days.has(key)
             const today = key === dayKey(Date.now())
             const future = d.getTime() > Date.now()
+            const planned = plan?.weekdays.includes(k)
             return (
-              <div key={key} className="flex flex-col items-center gap-1.5">
+              <div key={key} className="relative flex flex-col items-center gap-1.5">
+                {planned && !trained && <span className="absolute -bottom-2 size-1 rounded-full bg-accent" />}
                 <span className={`label ${today ? 'text-ink' : ''}`}>{d.toLocaleDateString('en', { weekday: 'narrow' })}</span>
                 <span
                   className={`grid size-9 place-items-center rounded-full text-[13px] font-extrabold ${
@@ -91,10 +127,38 @@ export function Today() {
             )
           })}
         </div>
-        <Button icon={PlayIcon} className="mt-5 w-full" onClick={() => push(live ? { name: 'live' } : { name: 'train' })}>
-          {live ? 'Back to your workout' : 'Start a workout'}
-        </Button>
+        {live ? (
+          <Button icon={PlayIcon} className="mt-5 w-full" onClick={() => push({ name: 'live' })}>
+            Back to your workout
+          </Button>
+        ) : st?.next ? (
+          <div className="mt-5 flex gap-2">
+            <Button icon={PlayIcon} variant={st.trainToday ? 'primary' : 'secondary'} className="flex-1" onClick={() => startRoutine(st.next!)}>
+              {st.trainToday ? `Start ${st.next.name}` : 'Train anyway'}
+            </Button>
+            <Button variant="secondary" onClick={() => push({ name: 'train' })}>
+              Freestyle
+            </Button>
+          </div>
+        ) : (
+          <Button icon={PlayIcon} className="mt-5 w-full" onClick={() => push({ name: 'train' })}>
+            Start a workout
+          </Button>
+        )}
       </Card>
+
+      {plan === null && (
+        <Card onClick={() => push({ name: 'plans' })} className="mt-3 flex items-center gap-3 border-accent/25 p-4">
+          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-accent-soft text-accent">
+            <CalendarCheckIcon size={21} weight="bold" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="text-[16px] font-extrabold">Follow a plan</div>
+            <div className="text-[13px] font-semibold text-ink-2">Ready-made or built for your days, kit and goals</div>
+          </div>
+          <ArrowRightIcon size={16} className="text-ink-3" />
+        </Card>
+      )}
 
       <div className="mt-3 grid grid-cols-3 gap-2">
         <MiniStat label="Volume" value={vol.value} unit={vol.unit} />
@@ -103,13 +167,13 @@ export function Today() {
       </div>
 
       <div className="mt-7 mb-3 flex items-end justify-between">
-        <Label>Routines</Label>
-        <button onClick={() => push({ name: 'routines' })} className="text-[13px] font-bold text-ink-2">
-          See all
+        <Label>{plan ? 'Your plan' : 'Routines'}</Label>
+        <button onClick={() => push(plan ? { name: 'plan' } : { name: 'routines' })} className="text-[13px] font-bold text-ink-2">
+          {plan ? 'Open plan' : 'See all'}
         </button>
       </div>
       <div className="scroll-hide -mx-4 flex gap-2.5 overflow-x-auto px-4 pb-1">
-        {routines?.map((r) => (
+        {(plan ? (plan.dayIds.map((id) => allRoutines?.find((r) => r.id === id)).filter(Boolean) as Routine[]) : routines)?.map((r) => (
           <RoutineCard key={r.id} routine={r} onStart={() => startRoutine(r)} onOpen={() => push({ name: 'routine', id: r.id })} />
         ))}
         <button

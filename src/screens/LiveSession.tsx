@@ -7,8 +7,10 @@ import {
   FlagCheckeredIcon,
   InfoIcon,
   PlusIcon,
+  TargetIcon,
   TimerIcon,
   TrashIcon,
+  TrendUpIcon,
 } from '@phosphor-icons/react'
 import { useEffect, useRef, useState } from 'react'
 import { Art } from '../components/Art'
@@ -273,6 +275,21 @@ function ExerciseCard({
       </div>
       <div className="p-3.5">
         <h2 className="text-[21px] leading-tight font-black tracking-[-0.02em]">{e.name}</h2>
+        {(ex.target || ex.bump) && (
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {ex.target && (ex.target.reps || ex.target.sec) && (
+              <Tag icon={TargetIcon}>
+                {ex.sets.length} × {ex.target.sec ? seconds(ex.target.sec) : `${ex.target.reps}${ex.target.repsMax ? `–${ex.target.repsMax}` : ''}`}
+              </Tag>
+            )}
+            {ex.target?.rest && <Tag icon={TimerIcon}>{clock(ex.target.rest * 1000)} rest</Tag>}
+            {ex.bump && (
+              <Tag tone="sage" icon={TrendUpIcon}>
+                +{weight(ex.bump, u)} {u}, you hit {ex.target?.repsMax} on every set
+              </Tag>
+            )}
+          </div>
+        )}
         {lastText && (
           <div className="mt-1 truncate text-[12.5px] font-semibold whitespace-pre text-ink-3">
             <span className="label mr-1.5">Last</span>

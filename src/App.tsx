@@ -21,6 +21,7 @@ import { Medals } from './screens/Medals'
 import { Picker } from './screens/Picker'
 import { Welcome } from './screens/Welcome'
 import { SummarySheet } from './screens/Summary'
+import { PlanLibrary, PlanOverview, Planner } from './screens/Plans'
 
 function renderScreen(s: Screen): ReactNode {
   switch (s.name) {
@@ -44,6 +45,12 @@ function renderScreen(s: Screen): ReactNode {
       return <Picker purpose={s.purpose} />
     case 'settings':
       return <Profile />
+    case 'planner':
+      return <Planner template={s.template} />
+    case 'plans':
+      return <PlanLibrary />
+    case 'plan':
+      return <PlanOverview />
   }
 }
 
@@ -136,7 +143,7 @@ export function App() {
   if (profile === null) return <Welcome />
 
   const top = stack[stack.length - 1]
-  const fullscreen = top && (top.name === 'live' || top.name === 'pick' || top.name === 'train')
+  const fullscreen = top && ['live', 'pick', 'train', 'planner'].includes(top.name)
 
   return (
     <>

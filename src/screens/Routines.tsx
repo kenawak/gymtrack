@@ -1,4 +1,4 @@
-import { ArrowDownIcon, ArrowUpIcon, PlayIcon, PlusIcon, StackIcon, TrashIcon, XIcon } from '@phosphor-icons/react'
+import { ArrowDownIcon, ArrowUpIcon, CalendarCheckIcon, CaretRightIcon, PlayIcon, PlusIcon, StackIcon, TrashIcon, XIcon } from '@phosphor-icons/react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState } from 'react'
 import { Art } from '../components/Art'
@@ -10,15 +10,17 @@ import { useLive } from '../lib/live'
 import { checkMedals } from '../lib/medals'
 import { toast, useNav, usePicker } from '../lib/nav'
 import { haptic } from '../lib/tg'
+import { usePlan } from './Plans'
 
 export function Routines() {
-  const routines = useRoutines()
+  const routines = useRoutines()?.filter((r) => !r.planId)
+  const plan = usePlan()
   const push = useNav((n) => n.push)
   const start = useLive((l) => l.start)
   const live = useLive((l) => l.session)
   return (
     <Page back kicker="Plans you come back to" title="Routines" actions={<IconButton icon={PlusIcon} label="New routine" tone="accent" onClick={() => push({ name: 'routine' })} />}>
-      {routines?.length === 0 && (
+      {routines?.length === 0 && !plan && (
         <div className="mt-4">
           <Empty
             icon={StackIcon}
@@ -27,6 +29,16 @@ export function Routines() {
             action={<Button onClick={() => push({ name: 'routine' })}>Build a routine</Button>}
           />
         </div>
+      )}
+      {plan && (
+        <Card onClick={() => push({ name: 'plan' })} className="dots mt-2 flex items-center gap-3 border-accent/30 p-4">
+          <CalendarCheckIcon size={22} weight="duotone" className="text-accent" />
+          <div className="min-w-0 flex-1">
+            <div className="label">Your plan</div>
+            <div className="text-[17px] font-black tracking-tight">{plan.name}</div>
+          </div>
+          <CaretRightIcon size={15} className="text-ink-3" />
+        </Card>
       )}
       <div className="mt-2 flex flex-col gap-2">
         {routines?.map((r) => (
@@ -90,12 +102,12 @@ export function RoutineEditor({ id }: { id?: string }) {
   const save = async () => {
     await db.routines.put({ ...draft, name: draft.name.trim() || 'My routine' })
     await checkMedals()
-    toast(id ? 'Routine saved' : 'Routine created', 'sage')
+    toast(draft.planId ? 'Plan day saved' : id ? 'Routine saved' : 'Routine created', 'sage')
     pop()
   }
 
   return (
-    <Page back kicker={id ? 'Edit routine' : 'New routine'} title={draft.name || 'Untitled'}>
+    <Page back kicker={draft.planId ? 'Plan day' : id ? 'Edit routine' : 'New routine'} title={draft.name || 'Untitled'}>
       <input
         value={draft.name}
         onChange={(e) => set({ name: e.target.value })}
@@ -138,7 +150,8 @@ export function RoutineEditor({ id }: { id?: string }) {
               </div>
               <div className="mt-2 flex items-center gap-2 pl-1">
                 <Counter label="sets" value={it.sets} min={1} onChange={(v) => setItem(i, { sets: v })} />
-                {mode === 'weight' && <Counter label="reps" value={it.reps ?? 10} min={1} onChange={(v) => setItem(i, { reps: v })} />}
+                {mode === 'weight' && <Counter label={it.repsMax ? 'min reps' : 'reps'} value={it.reps ?? 10} min={1} onChange={(v) => setItem(i, { reps: v, repsMax: it.repsMax && Math.max(it.repsMax, v) })} />}
+                {mode === 'weight' && it.repsMax != null && <Counter label="max" value={it.repsMax} min={it.reps ?? 1} onChange={(v) => setItem(i, { repsMax: v })} />}
                 {mode === 'time' && <Counter label="sec" value={it.sec ?? 30} min={5} step={5} onChange={(v) => setItem(i, { sec: v })} />}
               </div>
             </Card>
@@ -159,7 +172,7 @@ export function RoutineEditor({ id }: { id?: string }) {
         <Button size="lg" disabled={!draft.items.length} onClick={save}>
           Save routine
         </Button>
-        {id && (
+        {id && !draft.planId && (
           <Button variant="ghost" icon={TrashIcon} onClick={() => setConfirm(true)}>
             Delete routine
           </Button>

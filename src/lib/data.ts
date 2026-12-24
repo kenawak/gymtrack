@@ -5,6 +5,7 @@ import { getExercise, modeOf } from './catalog'
 import { checkMedals } from './medals'
 import { computeStats } from './stats'
 import { tgFirstName } from './tg'
+import type { Plan } from './plans'
 
 export function useProfile() {
   return useLiveQuery(async () => ((await db.kv.get('profile'))?.value as Profile | undefined) ?? null)
@@ -63,8 +64,18 @@ export async function loadSample() {
     name: r.name,
     color: r.color,
     createdAt: now - 80 * day + i,
-    items: r.items.filter(([id]) => getExercise(id)).map(([exId, sets]) => ({ exId, sets, reps: 8 })),
+    items: r.items.filter(([id]) => getExercise(id)).map(([exId, sets]) => ({ exId, sets, reps: 8, repsMax: 12, rest: 90 })),
+    planId: `${SAMPLE}plan`,
   }))
+  const plan: Plan = {
+    id: `${SAMPLE}plan`,
+    name: 'Push Pull Legs',
+    templateId: 'ppl',
+    input: { goal: 'muscle', level: 'intermediate', where: 'gym', kit: [], days: 3, minutes: 60, focus: [] },
+    weekdays: [0, 2, 4],
+    dayIds: routines.map((r) => r.id),
+    startedAt: now - 70 * day,
+  }
   const sessions: Session[] = []
   // Ten weeks of push/pull/legs, three or four days a week, slowly getting stronger.
   let k = 0
@@ -96,6 +107,7 @@ export async function loadSample() {
     await db.sessions.bulkPut(sessions)
     const p = await getKv<Profile | null>('profile', null)
     if (!p) await setKv('profile', { ...defaultProfile(), name: tgFirstName() })
+    if (!(await getKv('plan', null))) await setKv('plan', plan)
     await setKv('sample', true)
   })
   await checkMedals()
@@ -105,6 +117,7 @@ export async function clearSample() {
   await db.transaction('rw', db.sessions, db.routines, db.kv, async () => {
     await db.sessions.where('id').startsWith(SAMPLE).delete()
     await db.routines.where('id').startsWith(SAMPLE).delete()
+    if ((await getKv<Plan | null>('plan', null))?.id === `${SAMPLE}plan`) await setKv('plan', null)
     await setKv('sample', false)
     await setKv('medals', {})
   })
@@ -123,16 +136,18 @@ export interface Backup {
   sessions: Session[]
   routines: Routine[]
   medals: Record<string, number>
+  plan?: Plan | null
 }
 
 export async function makeBackup(): Promise<Backup> {
-  const [profile, sessions, routines, medals] = await Promise.all([
+  const [profile, sessions, routines, medals, plan] = await Promise.all([
     getKv<Profile | null>('profile', null),
     db.sessions.toArray(),
     db.routines.toArray(),
     getKv<Record<string, number>>('medals', {}),
+    getKv<Plan | null>('plan', null),
   ])
-  return { app: 'gymtrack', version: 1, exportedAt: Date.now(), profile, sessions: sessions.filter((s) => s.endedAt), routines, medals }
+  return { app: 'gymtrack', version: 1, exportedAt: Date.now(), profile, sessions: sessions.filter((s) => s.endedAt), routines, medals, plan }
 }
 
 /** Merge a backup in: same ids are overwritten, nothing else is removed. */
@@ -143,6 +158,7 @@ export async function restoreBackup(raw: string) {
     await db.sessions.bulkPut(b.sessions)
     await db.routines.bulkPut(b.routines ?? [])
     if (b.profile) await setKv('profile', b.profile)
+    if (b.plan) await setKv('plan', b.plan)
     const medals = await getKv<Record<string, number>>('medals', {})
     await setKv('medals', { ...b.medals, ...medals })
   })

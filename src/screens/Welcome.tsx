@@ -5,6 +5,7 @@ import { Button, Label } from '../components/ui'
 import { exercises } from '../lib/catalog'
 import { loadSample, saveProfile } from '../lib/data'
 import { checkMedals, MEDAL_COUNT } from '../lib/medals'
+import { useNav } from '../lib/nav'
 import { tgFirstName } from '../lib/tg'
 
 const SHOWCASE = ['EIeI8Vf', 'qXTaZnJ', 'lBDjFxJ'].filter((id) => exercises.some((e) => e.id === id))
@@ -15,10 +16,12 @@ export function Welcome() {
   const [sex, setSex] = useState<'male' | 'female'>('male')
   const [busy, setBusy] = useState(false)
 
-  const go = async () => {
+  const go = async (plan = true) => {
     setBusy(true)
     await saveProfile({ name: name.trim(), unit, sex, createdAt: Date.now() })
     await checkMedals()
+    // Straight into picking a plan, so the first screen after this already has a workout on it.
+    if (plan) useNav.getState().push({ name: 'planner' })
   }
 
   return (
@@ -69,14 +72,14 @@ export function Welcome() {
         </div>
 
         <div className="mt-auto pt-8">
-          <Button size="lg" className="w-full" disabled={busy} onClick={go}>
-            Let's go
+          <Button size="lg" className="w-full" disabled={busy} onClick={() => go()}>
+            Build my plan
           </Button>
           <button
             disabled={busy}
             onClick={async () => {
               setBusy(true)
-              await go()
+              await go(false)
               await loadSample()
             }}
             className="mt-3 w-full text-[14px] font-bold text-ink-2"
