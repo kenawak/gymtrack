@@ -1,0 +1,6 @@
+// Static site on Cloudflare Pages. Deploy: pnpm run deploy  →  https://gymtrack-eq7.pages.dev
+{
+  "name": "gymtrack",
+  "pages_build_output_dir": "dist",
+  "compatibility_date": "2026-12-01"
+}

@@ -9,7 +9,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "import:gymmane": "node scripts/import-gymmane.mjs"
+    "import:gymmane": "node scripts/import-gymmane.mjs",
+    "deploy": "pnpm build && wrangler pages deploy --branch main --commit-dirty=true"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",
