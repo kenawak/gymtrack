@@ -15,6 +15,21 @@ Based on GymMane by InlitX.
 - **Levels, streaks, records and 36 medals,** with medal art made for GymTrack.
 - **Your data stays on the device.** No account and no server. JSON backup and restore; in Telegram the backup is copied as text.
 
+## AI coach
+
+`functions/api/coach.ts` is a Cloudflare Pages Function that calls Claude (`claude-opus-5-5`, structured JSON output, server-side refusal fallback). It:
+
+- builds a plan from goal (lose weight, gain weight, muscle, strength, fitness), body stats, training days, session length, kit, experience, favourite exercises and anything to avoid;
+- revises the plan from a plain-language request ("swap bench for incline dumbbell press", "my knee hurts");
+- writes a day of meals for calorie and macro targets that the app calculates itself (`src/lib/nutrition.ts`, Mifflin–St Jeor), respecting diet (including Orthodox fasting), cuisine and foods to avoid.
+
+Every exercise the model returns is checked against the catalogue and the person's kit before it reaches the app. Without the coach (no key, offline, daily limit reached) the app falls back to the rule-based planner, with the person's favourites swapped in.
+
+Set these as encrypted secrets in Cloudflare (Pages → gymtrack → Settings → Variables and secrets), then redeploy:
+
+- `ANTHROPIC_API_KEY`: turns the coach on.
+- `TELEGRAM_BOT_TOKEN`: verifies Telegram users so they get the higher daily limit (25 requests a day, against 8 per IP on the open web). Limits are counted in the `AI_LIMITS` KV namespace.
+
 ## Run it
 
 ```sh
